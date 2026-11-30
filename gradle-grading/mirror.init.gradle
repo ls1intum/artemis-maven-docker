@@ -1,0 +1,10 @@
+// Match the repository order in Artemis settings.gradle (plugins) and build.gradle (libraries).
+def addMirror = { repositories ->
+    repositories.maven {
+        name = 'artemisMavenCentralMirror'
+        url = System.getenv('GRADLE_MIRROR_URL')
+    }
+}
+
+beforeSettings { settings -> addMirror(settings.pluginManagement.repositories) }
+beforeProject { project -> addMirror(project.repositories) }

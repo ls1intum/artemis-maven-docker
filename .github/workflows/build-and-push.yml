@@ -89,6 +89,7 @@ jobs:
       - name: Build the Java and Gradle images
         if: ${{ steps.compute-tag.outputs.result != 'FALSE' }}
         env:
+          GRADLE_MIRROR_URL: ${{ vars.GRADLE_MIRROR_URL || (github.repository == 'ls1intum/artemis-maven-docker' && 'https://reposilite.aet.cit.tum.de/releases') || '' }}
           TAG: ${{ steps.compute-tag.outputs.result }}
           PUSH_IMAGES: ${{ github.event_name != 'pull_request' }}
         run: |
