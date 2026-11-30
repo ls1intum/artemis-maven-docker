@@ -59,4 +59,6 @@ platform=$(docker version --format '{{.Server.Os}}/{{.Server.Arch}}')
 docker buildx bake --set "*.platform=$platform" --load
 ```
 
+The Docker runner reads the prepared project cache at `/var/tmp/testing-dir`. The Artemis Kubernetes runner mounts a fresh workspace over `/var/tmp`, so Gradle configures the build on each submission.
+
 The prepared context must be a new directory. Use the Gradle tag for new or updated plain Java Gradle exercises with the matching grading scripts and default repositories. Exercise titles can differ. Custom build logic and mirrors can miss the cache. Keep the general-purpose tag available for other exercises and plugins that require the configuration cache to be disabled.
