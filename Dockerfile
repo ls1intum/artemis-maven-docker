@@ -30,6 +30,15 @@ RUN cd /opt/ares-resolve && mvn dependency:resolve \
 
 RUN cd /opt/artemis-java-template && pwd && ls -la && ./gradlew clean test check -x test publishToMavenLocal resolveAresDependencies && ./gradlew --version && ./gradlew --stop
 
+# Populate the metadata for the repository URL used by an installation's grading scripts.
+ARG GRADLE_MIRROR_URL
+RUN --mount=type=bind,source=gradle-grading/mirror.init.gradle,target=/tmp/mirror.init.gradle \
+    if [ -n "$GRADLE_MIRROR_URL" ]; then \
+        cd /opt/artemis-java-template && \
+        ./gradlew --init-script /tmp/mirror.init.gradle clean check -x test resolveAresDependencies && \
+        ./gradlew --stop; \
+    fi
+
 RUN rm -rf /opt/artemis-java-template /opt/ares-resolve
 
 CMD ["mvn"]

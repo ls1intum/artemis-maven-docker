@@ -36,21 +36,23 @@ jobs:
             return "FALSE";
 
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
-      -
-        name: Docker Login
-        id: docker-login
-        run: |
-          docker login -u ${{secrets.DOCKER_USERNAME}} -p ${{secrets.DOCKER_PASSWORD}}
+      - name: Log in to Docker Hub
+        if: github.event_name != 'pull_request' && steps.compute-tag.outputs.result != 'FALSE'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
 
-      -
-        name: Login to GitHub Container Registry
+      - name: Log in to GitHub Container Registry
+        if: github.event_name != 'pull_request' && steps.compute-tag.outputs.result != 'FALSE'
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-        if: ${{ steps.compute-tag.outputs.result != 'FALSE' }}
 
       -
         name: Set up QEMU
@@ -65,14 +67,32 @@ jobs:
         with:
           version: latest
 
-      -
-        name: Build Image and Push to GitHub Container Registry and DockerHub
-        uses: docker/build-push-action@v6
-        if: ${{ steps.compute-tag.outputs.result != 'FALSE' }}
+      - name: Read Artemis grading template revision
+        id: template
+        run: echo "revision=$(cat gradle-grading/artemis-revision)" >> "$GITHUB_OUTPUT"
+
+      - name: Check out the public grading template
+        uses: actions/checkout@v7
         with:
-          context: .
-          tags: |
-            ls1tum/artemis-maven-template:${{ steps.compute-tag.outputs.result }}
-            ghcr.io/ls1intum/artemis-maven-docker:${{ steps.compute-tag.outputs.result }}
-          platforms: linux/amd64,linux/arm64/v8
-          push: ${{ !startsWith(steps.compute-tag.outputs.result, 'pr-') }}
+          repository: ls1intum/Artemis
+          ref: ${{ steps.template.outputs.revision }}
+          path: .artemis-template
+          persist-credentials: false
+          sparse-checkout: |
+            supporting_scripts
+            src/main/resources/templates/java
+            src/main/resources/templates/phases/java
+
+      - name: Prepare the Gradle build context
+        run: python3 .artemis-template/supporting_scripts/prepare_gradle_grading_context.py .gradle-grading-context
+
+      - name: Build the Java and Gradle images
+        if: ${{ steps.compute-tag.outputs.result != 'FALSE' }}
+        env:
+          GRADLE_MIRROR_URL: ${{ vars.GRADLE_MIRROR_URL || (github.repository == 'ls1intum/artemis-maven-docker' && 'https://reposilite.aet.cit.tum.de/releases') || '' }}
+          TAG: ${{ steps.compute-tag.outputs.result }}
+          PUSH_IMAGES: ${{ github.event_name != 'pull_request' }}
+        run: |
+          args=()
+          if [[ "$PUSH_IMAGES" == "true" ]]; then args+=(--push); fi
+          docker buildx bake "${args[@]}"
