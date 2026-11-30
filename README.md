@@ -46,3 +46,17 @@ The Artemis templates carry the same overrides. `ares-resolve/pom.xml` resolves 
 managed), so that the vulnerable versions Ares brings are not cached either. To check an image, scan it, e.g.
 `docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy image --scanners vuln <image>`.
 Left as they are: the Guava of the Maven distribution in the base image and the one bundled inside the Checker Framework, which only run while the image is built.
+
+#### Gradle grading image
+
+The same build publishes a `<tag>-gradle` variant for both architectures and registries. It adds a read-only Gradle configuration cache for the standard Artemis Java compile and test phases. Each job still compiles and tests its own submission. The public template is pinned in [gradle-grading/artemis-revision](gradle-grading/artemis-revision). Update that commit when the grading scripts or phase commands change. Image builds verify that both phases reuse their cache offline.
+
+To build both images locally from this repository, with an Artemis checkout at the pinned revision:
+
+```sh
+python3 ../Artemis/supporting_scripts/prepare_gradle_grading_context.py .gradle-grading-context
+platform=$(docker version --format '{{.Server.Os}}/{{.Server.Arch}}')
+docker buildx bake --set "*.platform=$platform" --load
+```
+
+The prepared context must be a new directory. Use the Gradle tag for new or updated plain Java Gradle exercises with the matching grading scripts and default repositories. Exercise titles can differ. Custom build logic and mirrors can miss the cache. Keep the general-purpose tag available for other exercises and plugins that require the configuration cache to be disabled.
