@@ -8,7 +8,7 @@ plugins {
     id "pmd"
     id "com.github.spotbugs" version "6.5.13"
     id "maven-publish"
-    id "com.teamscale" version "40.0.1"
+    id "com.teamscale" version "41.0.0"
     id "org.openjfx.javafxplugin" version "0.1.0"
     // Not applied: they only get their JARs cached in the Docker image. Applying them would let the Spring Boot BOM replace the
     // versions Ares 2 and the analysis tools resolve, so that Artemis exercises would have to download those again.
