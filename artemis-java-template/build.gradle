@@ -6,7 +6,7 @@ import org.gradle.process.CommandLineArgumentProvider
 plugins {
     id "checkstyle"
     id "pmd"
-    id "com.github.spotbugs" version "6.5.13"
+    id "com.github.spotbugs" version "6.5.15"
     id "maven-publish"
     id "com.teamscale" version "40.0.1"
     id "org.openjfx.javafxplugin" version "0.1.0"
