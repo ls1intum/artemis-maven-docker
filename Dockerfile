@@ -1,4 +1,4 @@
-FROM maven:3.10.0-eclipse-temurin-25
+FROM maven:3.10.3-eclipse-temurin-25
 
 LABEL maintainer="Stephan Krusche <krusche@tum.de>"
 
@@ -17,6 +17,19 @@ RUN echo "$LANG -- $LANGUAGE -- $LC_ALL" \
 
 ADD artemis-java-template /opt/artemis-java-template
 
+# Keep the repository ID used by unmodified exercise POMs for offline builds.
+COPY <<'EOF' /root/.m2/settings.xml
+<settings>
+    <mirrors>
+        <mirror>
+            <id>central</id>
+            <url>https://reposilite.aet.cit.tum.de/releases</url>
+            <mirrorOf>*</mirrorOf>
+        </mirror>
+    </mirrors>
+</settings>
+EOF
+
 RUN cd /opt/artemis-java-template && pwd && ls -la && mvn clean install test && mvn spotbugs:spotbugs checkstyle:checkstyle pmd:pmd
 
 # Resolve Ares 2 the way Artemis exercises do (its own dependency tree, only Guava and commons-beanutils managed): the template project above pins other
@@ -30,6 +43,9 @@ RUN cd /opt/ares-resolve && mvn dependency:resolve \
 
 RUN cd /opt/artemis-java-template && pwd && ls -la && ./gradlew clean test check -x test publishToMavenLocal resolveAresDependencies && ./gradlew --version && ./gradlew --stop
 
-RUN rm -rf /opt/artemis-java-template /opt/ares-resolve
+RUN rm -rf /opt/artemis-java-template /opt/ares-resolve /root/.m2/settings.xml
+
+# Gradle keys cached metadata by repository URL. Only the Artemis grading project needs this mirror.
+COPY grading-repositories.init.gradle /root/.gradle/init.d/
 
 CMD ["mvn"]

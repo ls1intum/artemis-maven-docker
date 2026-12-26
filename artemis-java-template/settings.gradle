@@ -1,6 +1,6 @@
 pluginManagement {
     repositories {
-        gradlePluginPortal()
+        maven { url = 'https://reposilite.aet.cit.tum.de/releases' }
     }
 }
 rootProject.name = 'Artemis Java Template'
