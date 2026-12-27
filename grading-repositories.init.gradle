@@ -1,0 +1,14 @@
+settingsEvaluated { settings ->
+    if (settings.rootProject.name != 'artemis-grading') {
+        return
+    }
+
+    def mirror = 'https://reposilite.aet.cit.tum.de/releases'
+    settings.pluginManagement.repositories {
+        maven { url = mirror }
+        gradlePluginPortal()
+    }
+    gradle.beforeProject { project ->
+        project.repositories.maven { url = mirror }
+    }
+}

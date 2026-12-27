@@ -15,5 +15,7 @@ regardingTheSupervisedCode:
     regardingCommandExecutions: [ ]
     regardingThreadCreations: [ ]
     regardingPackageImports:
+      - importTheFollowingPackage: "java.text"
+      - importTheFollowingPackage: "java.util"
       - importTheFollowingPackage: "org.apache.commons.lang3"
     regardingTimeouts: [ ]
