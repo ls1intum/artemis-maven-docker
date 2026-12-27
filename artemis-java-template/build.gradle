@@ -34,7 +34,7 @@ repositories {
 }
 
 ext {
-    aresVersion = "2.2.1"
+    aresVersion = "2.2.2"
     aspectjVersion = "1.9.27"
 }
 
