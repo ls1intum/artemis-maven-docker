@@ -27,8 +27,7 @@ Docker Container for Docker Hub
 
 #### Github Action
 
-Note that each commit will automatically lead to a new image on DockerHub using the `latest` tag.
-Creating a release (with a unique tag) will automatically create a new image on DockerHub using the tag name.
+Push a unique Git tag such as `java25-10` to publish `java25-10` and `java25-10-gradle` on Docker Hub and GHCR. Pushes to `main` publish `latest` and `latest-gradle`. Pull requests build both targets without publishing.
 
 #### Keep the image in sync with Artemis
 
@@ -37,18 +36,6 @@ in `src/main/resources/templates/java` of Artemis pin other versions (Ares, Guav
 exercise downloads the difference. Artemis enforces this: `supporting_scripts/check_exercise_image_sync.py` compares the templates with these files at
 the tag configured in `application.yml` on every pull request, and a nightly run builds the Java exercise templates in the published image without
 network access (`supporting_scripts/verify_exercise_images_offline.py`). After a change here, create a new release (tag) and set it in `application.yml`.
-
-#### Warm Gradle dependencies for a Maven mirror
-
-Gradle caches dependency metadata per repository URL. A grading image prepared against Maven Central can still make checksum requests when an exercise uses Reposilite. To warm both plugin and library metadata for your installation, set `GRADLE_MIRROR_URL` to the exact public mirror URL from the exercise's `settings.gradle` and `build.gradle` when you build the image.
-
-```sh
-docker build --build-arg GRADLE_MIRROR_URL=https://reposilite.aet.cit.tum.de/releases -t artemis-java:mirror .
-```
-
-With Docker Bake, pass the same value as an environment variable. The official image workflow uses the TUM Reposilite URL. Set the GitHub repository variable `GRADLE_MIRROR_URL` to override it or to enable warming in a fork. Local builds and forks default to the standard repositories. Use a URL without credentials and dependencies suitable for redistribution in the image.
-
-Both image variants inherit the dependency cache. The build-time init script uses the mirror first while resolving the public Java template and its static-analysis tools. At grading time, each exercise uses its own repositories, so a new plugin or library can download normally if the runner has network access. Gradle can revisit the mirror when metadata expires. To check a new dependency, run the exercise solution in a fresh container and verify each enabled phase.
 
 #### Vulnerable transitive dependencies
 
@@ -61,7 +48,7 @@ Left as they are: the Guava of the Maven distribution in the base image and the 
 
 #### Gradle grading image
 
-The same build publishes a `<tag>-gradle` variant for both architectures and registries. It adds a read-only Gradle configuration cache for the standard Artemis Java compile and test phases. Each job still compiles and tests its own submission. The public template is pinned in [gradle-grading/artemis-revision](gradle-grading/artemis-revision). Update that commit when the grading scripts or phase commands change. Image builds verify that both phases reuse their cache offline.
+Both tags inherit the Java image’s dependency cache, populated through Reposilite. The `<tag>-gradle` variant adds a read-only Gradle configuration cache for the standard Artemis Java compile and test phases. Each job still compiles and tests its own submission. The public template is pinned in [gradle-grading/artemis-revision](gradle-grading/artemis-revision). Update that commit when the grading scripts or phase commands change. Image builds verify that both phases reuse their cache offline.
 
 To build both images locally from this repository, with an Artemis checkout at the pinned revision:
 
