@@ -59,7 +59,7 @@ dependencies {
     // Puts Ares on the aspect path of ajc, otherwise nothing is woven
     aspect "de.tum.cit.ase:ares:${aresVersion}"
     implementation "org.aspectj:aspectjrt:${aspectjVersion}"
-    testImplementation "net.bytebuddy:byte-buddy:1.18.17"
+    testImplementation "net.bytebuddy:byte-buddy:1.18.18-jdk5"
 
     implementation "org.apache.commons:commons-lang3:${commons_lang3_version}"
     constraints {
